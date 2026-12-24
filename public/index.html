@@ -91,6 +91,34 @@
     }
     .ch input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
     .clock-pill { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    /* Center Floating Ambient Mode (Big Clock / Pomodoro / Breath) */
+    .center-hud {
+      pointer-events: auto; align-self: center; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      user-select: none; margin: auto 0;
+    }
+    .center-hud.hidden { display: none; }
+    .big-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(56px, 14vw, 136px); font-weight: 800; line-height: 1;
+      letter-spacing: -0.04em; color: rgba(255,255,255,.94);
+      text-shadow: 0 12px 40px rgba(0,0,0,.45);
+    }
+    .center-sub {
+      font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: rgba(255,255,255,.82); text-shadow: 0 4px 16px rgba(0,0,0,.5);
+    }
+    .breath-orb {
+      width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,160,80,.42), rgba(56,189,248,.12));
+      border: 2px solid rgba(255,255,255,.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px); transform: scale(.78); transition: transform 1s ease-in-out;
+      color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.45);
+    }
+    .breath-orb strong { font-size: 18px; }
+    .breath-orb span { font-family: ui-monospace, monospace; font-size: 30px; font-weight: 800; }
+    .hud-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
   </style>
 </head>
 <body>
@@ -102,6 +130,10 @@
         <span class="pill">radio.solleam.com</span>
       </div>
       <div class="grp">
+        <button class="pill active" data-center="none" type="button" data-i18n="vWindow">窗景</button>
+        <button class="pill" data-center="clock" type="button" data-i18n="vClock">时钟</button>
+        <button class="pill" data-center="pomo" type="button" data-i18n="vPomo">番茄钟</button>
+        <button class="pill" data-center="breath" type="button" data-i18n="vBreath">呼吸</button>
         <button class="pill active" data-mood="night" type="button" data-i18n="mNight">深夜</button>
         <button class="pill" data-mood="sunset" type="button" data-i18n="mSunset">黄昏</button>
         <button class="pill" data-mood="dawn" type="button" data-i18n="mDawn">黎明</button>
@@ -110,6 +142,32 @@
         <button class="pill" id="theme-btn" type="button">◐</button>
       </div>
     </header>
+
+    <div class="center-hud hidden" id="center-hud">
+      <div id="hud-clock" class="hidden">
+        <div class="big-digits" id="big-clock">00:00</div>
+        <div class="center-sub" id="big-date"></div>
+      </div>
+      <div id="hud-pomo" class="hidden">
+        <div class="big-digits" id="pomo-time">25:00</div>
+        <div class="hud-actions" style="margin-top:10px;">
+          <button class="pill active" id="pomo-toggle" type="button" data-i18n="pStart">开始专注</button>
+          <button class="pill" id="pomo-reset" type="button" data-i18n="pReset">重置</button>
+          <button class="pill" data-pm="25" type="button">25m</button>
+          <button class="pill" data-pm="50" type="button">50m</button>
+          <button class="pill" data-pm="5" type="button">5m</button>
+        </div>
+      </div>
+      <div id="hud-breath" class="hidden">
+        <div class="breath-orb" id="breath-orb">
+          <strong id="b-phase">4-7-8</strong>
+          <span id="b-count">—</span>
+        </div>
+        <div class="hud-actions" style="margin-top:16px;">
+          <button class="pill active" id="breath-toggle" type="button" data-i18n="bStart">开始呼吸</button>
+        </div>
+      </div>
+    </div>
 
     <div class="dock">
       <div class="dock-top">
@@ -139,6 +197,9 @@
     const I18N = {
       zh: {
         title: "深夜雨窗 Lo-Fi 电台", sub: "纯 Web Audio 实时合成 · 零外部音频 · 零版权风险",
+        vWindow: "窗景", vClock: "时钟", vPomo: "番茄钟", vBreath: "呼吸",
+        pStart: "开始专注", pPause: "暂停", pReset: "重置",
+        bStart: "开始呼吸", bStop: "停止", inhale: "吸气", hold: "屏息", exhale: "呼气",
         mNight: "深夜", mSunset: "黄昏", mDawn: "黎明",
         pRain: "雨夜", pCafe: "咖啡馆", pLofi: "微醺和弦",
         cRain: "🌧 雨声", cVinyl: "💿 黑胶底噪", cThunder: "⛈ 远雷", cCafe: "☕ 深夜低语", cChord: "🎹 Lo-Fi 和弦",
@@ -146,6 +207,9 @@
       },
       en: {
         title: "Midnight Rain Lo-Fi Radio", sub: "100% live Web Audio synthesis · Zero streams · Zero copyright risk",
+        vWindow: "View", vClock: "Clock", vPomo: "Focus", vBreath: "Breath",
+        pStart: "Start", pPause: "Pause", pReset: "Reset",
+        bStart: "Start", bStop: "Stop", inhale: "Inhale", hold: "Hold", exhale: "Exhale",
         mNight: "Night", mSunset: "Sunset", mDawn: "Dawn",
         pRain: "Rainy", pCafe: "Cafe", pLofi: "Chords",
         cRain: "🌧 Rain", cVinyl: "💿 Vinyl", cThunder: "⛈ Thunder", cCafe: "☕ Cafe Hum", cChord: "🎹 Lo-Fi Pad",
@@ -189,9 +253,73 @@
 
     const tickClock = () => {
       const d = new Date();
-      $("live-clock").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      const t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      $("live-clock").textContent = t;
+      $("big-clock").textContent = t + ":" + String(d.getSeconds()).padStart(2, "0");
+      $("big-date").textContent = d.toLocaleDateString(lang === "zh" ? "zh-CN" : "en-US", { weekday: "long", month: "long", day: "numeric" });
     };
-    tickClock(); setInterval(tickClock, 10000);
+    tickClock(); setInterval(tickClock, 1000);
+
+    // --- Center ambient modes: window / clock / pomodoro / 4-7-8 breathing ---
+    let centerMode = "none";
+    document.querySelectorAll("[data-center]").forEach(b => b.onclick = () => {
+      centerMode = b.dataset.center;
+      document.querySelectorAll("[data-center]").forEach(x => x.classList.toggle("active", x === b));
+      $("center-hud").classList.toggle("hidden", centerMode === "none");
+      ["clock", "pomo", "breath"].forEach(m => $("hud-" + m).classList.toggle("hidden", m !== centerMode));
+    });
+
+    // Pomodoro timer
+    let pomoMin = 25, pomoSec = 25 * 60, pomoRun = false, pomoTimer = null;
+    const drawPomo = () => {
+      $("pomo-time").textContent = String(Math.floor(pomoSec / 60)).padStart(2, "0") + ":" + String(pomoSec % 60).padStart(2, "0");
+    };
+    $("pomo-toggle").onclick = () => {
+      pomoRun = !pomoRun;
+      $("pomo-toggle").textContent = pomoRun ? I18N[lang].pPause : I18N[lang].pStart;
+      if (pomoRun) {
+        clearInterval(pomoTimer);
+        pomoTimer = setInterval(() => {
+          if (pomoSec > 0) { pomoSec--; drawPomo(); }
+          else { pomoRun = false; clearInterval(pomoTimer); $("pomo-toggle").textContent = I18N[lang].pStart; }
+        }, 1000);
+      } else clearInterval(pomoTimer);
+    };
+    $("pomo-reset").onclick = () => { pomoRun = false; clearInterval(pomoTimer); pomoSec = pomoMin * 60; $("pomo-toggle").textContent = I18N[lang].pStart; drawPomo(); };
+    document.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => {
+      pomoMin = Number(b.dataset.pm); pomoRun = false; clearInterval(pomoTimer); pomoSec = pomoMin * 60;
+      $("pomo-toggle").textContent = I18N[lang].pStart; drawPomo();
+    });
+
+    // 4-7-8 Breathing guide
+    const BP = [{ p: "inhale", d: 4, s: 1.24 }, { p: "hold", d: 7, s: 1.24 }, { p: "exhale", d: 8, s: 0.72 }];
+    let bRun = false, bTimer = null, bIdx = 0, bLeft = 0;
+    const stepBreath = () => {
+      const st = BP[bIdx % BP.length];
+      bLeft = st.d;
+      $("b-phase").textContent = I18N[lang][st.p];
+      $("b-count").textContent = bLeft;
+      $("breath-orb").style.transitionDuration = st.d + "s";
+      $("breath-orb").style.transform = `scale(${st.s})`;
+    };
+    $("breath-toggle").onclick = () => {
+      bRun = !bRun;
+      $("breath-toggle").textContent = bRun ? I18N[lang].bStop : I18N[lang].bStart;
+      if (bRun) {
+        bIdx = 0; stepBreath();
+        bTimer = setInterval(() => {
+          bLeft--;
+          if (bLeft <= 0) { bIdx++; stepBreath(); }
+          else $("b-count").textContent = bLeft;
+        }, 1000);
+      } else {
+        clearInterval(bTimer);
+        $("b-phase").textContent = "4-7-8";
+        $("b-count").textContent = "—";
+        $("breath-orb").style.transitionDuration = "0.5s";
+        $("breath-orb").style.transform = "scale(.78)";
+      }
+    };
 
     // --- Live Web Audio Lo-Fi Synthesizer ---
     let actx = null, playing = false, gains = {}, chordTimer = null, thunderTimer = null, lightning = 0;
