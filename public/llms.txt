@@ -1,0 +1,14 @@
+# Solleam Radio (radio.solleam.com)
+
+> Copyright-free Lo-Fi ambient rain radio synthesized 100% live via Web Audio API, bundled with fullscreen clock, Pomodoro focus timer, and 4-7-8 breathing guide. 零版权纯 Web Audio 实时合成雨夜 Lo-Fi 电台，内置全屏时钟、番茄钟与 4-7-8 呼吸引导。
+
+## Features / 核心功能
+- Live synthesized ambient channels: Rain (雨声), Vinyl Crackle (黑胶底噪), Distant Thunder (远雷), Cafe Hum (深夜低语), and Warm Lo-Fi Chords (Lo-Fi 和弦).
+- Animated pixel-art window scene with Night (深夜), Sunset (黄昏), and Dawn (黎明) moods.
+- Built-in ambient productivity modes: Fullscreen Clock (全屏时钟), Pomodoro Timer 25/50/5m (番茄钟), and 4-7-8 Breathing Visualizer (呼吸引导).
+- Quick mood presets: Rainy Night, Cafe, and Lo-Fi Chords.
+
+## Key Facts / 核心特性
+- Zero external audio files, zero bandwidth cost, zero copyright risk.
+- Free, no login, no ads, bilingual ZH/EN UI, Light/Dark adaptive.
+- Parent site: https://solleam.com/tools/
